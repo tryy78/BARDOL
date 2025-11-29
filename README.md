@@ -1,0 +1,2 @@
+# BARDOL
+Jngn salah gunakan 
