@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💥 Laporan Akun Ilegal</title>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+<style>
+body {
+  margin:0; padding:0;
+  font-family:'Segoe UI', Arial;
+  background: linear-gradient(135deg,#1a1a1a,#111);
+  color:white; text-align:center;
+}
+.container {
+  background:#222;
+  max-width:520px;
+  margin:30px auto;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 0 25px rgba(0,0,0,0.5);
+  transition:0.3s;
+}
+.container:hover {box-shadow:0 0 35px rgba(255,63,91,0.7);}
+h2 {color:#ff3f5b; margin-bottom:10px;}
+input, select, textarea {
+  width:100%; margin:12px 0; padding:12px; border:none; border-radius:8px;
+  font-size:16px;
+}
+input:focus, select:focus, textarea:focus {outline:none; box-shadow:0 0 8px #ff3f5b;}
+button {
+  width:100%; padding:14px; border:none; border-radius:10px;
+  background:#ff3f5b; color:white; font-size:17px; cursor:pointer;
+  transition:0.3s; margin-top:15px;
+}
+button:hover {background:#ff1744; transform:scale(1.03);}
+.success {
+  display:none; margin-top:15px;
+  background:#00c853; padding:12px; border-radius:8px;
+  font-weight:bold;
+}
+canvas {margin-top:25px; background:#111; border-radius:12px; padding:10px;}
+table {width:100%; margin-top:20px; border-collapse:collapse;}
+th, td {padding:8px; border-bottom:1px solid #333; text-align:center;}
+th {background:#ff3f5b; color:white; border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>🛡️ Lapor Akun Ilegal</h2>
+<p>Isi form untuk melaporkan akun ilegal. Masuk database & email dikirim otomatis ke admin.</p>
+
+<select id="platform">
+  <option>TikTok</option>
+  <option>Instagram</option>
+  <option>Facebook</option>
+  <option>YouTube</option>
+  <option>WhatsApp</option>
+  <option>Telegram</option>
+  <option>Discord</option>
+</select>
+
+<input type="text" id="account" placeholder="Username / link akun">
+<select id="category">
+  <option>Penipuan</option>
+  <option>Konten ilegal</option>
+  <option>Spam/Bot</option>
+  <option>Pornografi</option>
+  <option>Ancaman</option>
+</select>
+<textarea id="desc" rows="4" placeholder="Deskripsi laporan (opsional)"></textarea>
+
+<button onclick="submitReport()">Kirim Laporan</button>
+<div id="success" class="success">✔ Laporan berhasil dikirim & masuk database!</div>
+
+<h3>📊 Statistik Laporan</h3>
+<canvas id="chart" width="400" height="200"></canvas>
+
+<h3>📋 Admin Panel Mini</h3>
+<table id="adminTable">
+<thead><tr><th>Platform</th><th>Akun</th><th>Kategori</th><th>Status</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+
+<script>
+// ----- Supabase Setup -----
+const supabaseUrl = "https://YOUR-ID.supabase.co"; // Ganti dengan Supabase URL
+const supabaseKey = "YOUR-API-KEY"; // Ganti dengan Supabase Key
+const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+// ----- EmailJS Setup -----
+emailjs.init("YOUR_EMAILJS_USERID"); // Ganti dengan EmailJS UserID
+
+// ----- Submit Report -----
+async function submitReport(){
+    const platform = document.getElementById("platform").value;
+    const account = document.getElementById("account").value;
+    const category = document.getElementById("category").value;
+    const desc = document.getElementById("desc").value;
+
+    if(account.trim()===""){alert("Isi username/link akun dulu 😅"); return;}
+
+    // Insert ke Supabase
+    const { error } = await supabase.from("reports").insert({
+        platform, account, category,
